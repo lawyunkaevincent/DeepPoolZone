@@ -31,6 +31,7 @@ import json
 import random
 import xml.etree.ElementTree as ET
 from collections import defaultdict
+from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
 
 
@@ -53,6 +54,14 @@ def _lane_allows_taxi(allow_str: str) -> bool:
     """
     classes = set(allow_str.split())
     return bool(classes & _TAXI_CLASSES)
+
+
+@dataclass(frozen=True)
+class ZoneStop:
+    edge_id: str
+    lane_index: int
+    pos: float
+    lane_length: float
 
 
 class ZoneMap:
@@ -92,10 +101,11 @@ class ZoneMap:
         self._edge_to_zone: Dict[str, int] = {}          # edge_id → zone_id
         self._zone_to_edges: Dict[int, List[str]] = defaultdict(list)  # zone_id → [edge_ids]
         self._edge_midpoints: Dict[str, Tuple[float, float]] = {}
+        self._edge_stop_meta: Dict[str, ZoneStop] = {}
 
         # Stop-only mappings (populated by load_stops)
-        self._all_stops: List[str] = []                        # flat list of stop edge IDs
-        self._zone_to_stops: Dict[int, List[str]] = defaultdict(list)  # zone_id → [stop edges]
+        self._all_stops: List[ZoneStop] = []
+        self._zone_to_stops: Dict[int, List[ZoneStop]] = defaultdict(list)
 
         self._parse_edges(net_xml_path)
 
@@ -136,6 +146,7 @@ class ZoneMap:
         current_edge_id: Optional[str] = None
         current_lane_shapes: List[str] = []
         current_edge_taxi_ok: bool = False   # True once one accessible lane found
+        current_stop_meta: Optional[ZoneStop] = None
 
         for event, elem in ET.iterparse(net_xml_path, events=("start", "end")):
             if event == "start":
@@ -147,6 +158,7 @@ class ZoneMap:
                         current_edge_id = edge_id
                         current_lane_shapes = []
                         current_edge_taxi_ok = False
+                        current_stop_meta = None
 
                 elif elem.tag == "lane" and current_edge_id is not None:
                     shape_str = elem.get("shape", "")
@@ -158,19 +170,35 @@ class ZoneMap:
                     if allow_str is None:
                         # No explicit allow → uses disallow only → taxis OK
                         current_edge_taxi_ok = True
+                        if current_stop_meta is None:
+                            current_stop_meta = self._build_stop_meta(current_edge_id, elem)
                     elif _lane_allows_taxi(allow_str):
                         current_edge_taxi_ok = True
+                        if current_stop_meta is None:
+                            current_stop_meta = self._build_stop_meta(current_edge_id, elem)
 
             elif event == "end":
                 if elem.tag == "edge" and current_edge_id is not None:
                     if current_lane_shapes and current_edge_taxi_ok:
                         mx, my = self._shape_midpoint(current_lane_shapes[0])
                         self._edge_midpoints[current_edge_id] = (mx, my)
+                        if current_stop_meta is not None:
+                            self._edge_stop_meta[current_edge_id] = current_stop_meta
                         zone_id = self._xy_to_zone(mx, my)
                         if zone_id >= 0:
                             self._edge_to_zone[current_edge_id] = zone_id
                             self._zone_to_edges[zone_id].append(current_edge_id)
                     current_edge_id = None
+
+    @staticmethod
+    def _build_stop_meta(edge_id: str, lane_elem: ET.Element) -> ZoneStop:
+        lane_index = int(lane_elem.get("index", "0"))
+        lane_length = float(lane_elem.get("length", "10.0"))
+        if lane_length <= 2.0:
+            pos = max(0.5, lane_length * 0.5)
+        else:
+            pos = min(lane_length - 1.0, max(1.0, lane_length * 0.5))
+        return ZoneStop(edge_id=edge_id, lane_index=lane_index, pos=pos, lane_length=lane_length)
 
     @staticmethod
     def _shape_midpoint(shape_str: str) -> Tuple[float, float]:
@@ -293,13 +321,17 @@ class ZoneMap:
         """
         with open(stops_json_path, "r") as f:
             data = json.load(f)
-        raw_stops: List[str] = data.get("stops", [])
+        raw_stops = data.get("stops", [])
 
         self._all_stops.clear()
         self._zone_to_stops.clear()
 
         unzoned = 0
-        for edge_id in raw_stops:
+        for raw_stop in raw_stops:
+            stop = self._coerce_stop(raw_stop)
+            if stop is None:
+                continue
+            edge_id = stop.edge_id
             zone_id = self._edge_to_zone.get(edge_id, -1)
             if zone_id < 0:
                 # Stop edge wasn't in the taxi-accessible edge set (rare).
@@ -307,18 +339,36 @@ class ZoneMap:
                 # add to any zone bucket.
                 unzoned += 1
             else:
-                self._zone_to_stops[zone_id].append(edge_id)
-            self._all_stops.append(edge_id)
+                self._zone_to_stops[zone_id].append(stop)
+            self._all_stops.append(stop)
 
         n_zones_with_stops = sum(1 for v in self._zone_to_stops.values() if v)
         print(f"[ZoneMap] Loaded {len(self._all_stops)} stops "
               f"({unzoned} unzoned) across {n_zones_with_stops} zones")
 
-    def zone_to_stops(self, zone_id: int) -> List[str]:
+    def _coerce_stop(self, raw_stop: object) -> Optional[ZoneStop]:
+        if isinstance(raw_stop, str):
+            return self._edge_stop_meta.get(raw_stop)
+        if isinstance(raw_stop, dict):
+            edge_id = str(raw_stop.get("edge_id", ""))
+            if not edge_id:
+                return None
+            default_meta = self._edge_stop_meta.get(edge_id, ZoneStop(edge_id=edge_id, lane_index=0, pos=1.0, lane_length=10.0))
+            lane_index = int(raw_stop.get("lane_index", default_meta.lane_index))
+            lane_length = float(raw_stop.get("lane_length", default_meta.lane_length))
+            if lane_length <= 2.0:
+                default_pos = max(0.5, lane_length * 0.5)
+            else:
+                default_pos = min(lane_length - 1.0, max(1.0, lane_length * 0.5))
+            pos = float(raw_stop.get("pos", default_pos))
+            return ZoneStop(edge_id=edge_id, lane_index=lane_index, pos=pos, lane_length=lane_length)
+        return None
+
+    def zone_to_stops(self, zone_id: int) -> List[ZoneStop]:
         """Return stop edges in this zone (empty list if none).  Requires load_stops()."""
         return self._zone_to_stops.get(zone_id, [])
 
-    def nearest_stop(self, zone_id: int, rng: Optional[random.Random] = None) -> Optional[str]:
+    def nearest_stop(self, zone_id: int, rng: Optional[random.Random] = None) -> Optional[ZoneStop]:
         """
         Return a random stop from the nearest zone (by grid Manhattan distance)
         that has at least one stop.  Falls back to a global random stop if no

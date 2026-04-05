@@ -95,6 +95,7 @@ from DRTDataclass import (
     TaxiStatus,
 )
 from zone_map import ZoneMap
+from zone_map import ZoneStop
 from zone_state import ZoneStateTracker
 from zone_replay_buffer import Transition
 
@@ -126,6 +127,8 @@ class TaxiRepoState:
     last_action:     int          # zone_id chosen
     target_edge:     str          # stop edge sent to
     target_zone:     int          # actual zone of target_edge
+    target_lane_index: int = 0
+    target_pos:      float = 1.0
     pickups_since:   int  = 0     # cumulative pickups at decision time
     empty_dist_since: float = 0.0 # empty metres since decision
 
@@ -566,13 +569,17 @@ class ZoneBasedDRTEnv(HeuristicDispatcher):
         }
         newly_idle = current_idle - self._prev_idle_taxis
 
+        for tid, repo in self._repo_state.items():
+            if self._is_truly_idle(tid):
+                self._ensure_repo_progress(tid, repo)
+
         if not newly_idle:
             self._prev_idle_taxis = current_idle
 
             # Still accumulate empty driving for in-progress repositioning
             for tid, repo in self._repo_state.items():
                 plan = self.taxi_plans.get(tid)
-                if plan and plan.onboard_count == 0:
+                if plan and self._is_truly_idle(tid):
                     try:
                         d = traci.vehicle.getDistance(tid)
                         delta = max(0.0, d - getattr(repo, "_last_dist", d))
@@ -607,13 +614,16 @@ class ZoneBasedDRTEnv(HeuristicDispatcher):
 
             # --- New zone decision ---
             action = self._select_zone_action(current_state)
-            target_edge, actual_zone = self._send_taxi_to_zone(taxi_id, action)
+            target_stop, actual_zone = self._send_taxi_to_zone(taxi_id, action)
+            target_edge = target_stop.edge_id if target_stop is not None else ""
 
             self._repo_state[taxi_id] = TaxiRepoState(
                 last_state      = current_state.copy(),
                 last_action     = action,
                 target_edge     = target_edge,
                 target_zone     = actual_zone,
+                target_lane_index = getattr(target_stop, "lane_index", 0),
+                target_pos      = getattr(target_stop, "pos", 1.0),
                 pickups_since   = self._count_pickups_by_taxi(taxi_id),
                 empty_dist_since= 0.0,
             )
@@ -629,28 +639,53 @@ class ZoneBasedDRTEnv(HeuristicDispatcher):
             return random.randrange(self.n_zones)
         return int(self.policy_fn(state))
 
-    def _send_taxi_to_zone(self, taxi_id: str, zone_id: int) -> Tuple[str, int]:
+    def _send_taxi_to_zone(self, taxi_id: str, zone_id: int) -> Tuple[Optional[ZoneStop], int]:
         """
         Send taxi to the nearest verified stop in zone_id (from stops.json).
         Returns (target_edge, actual_zone).
         """
-        target_edge = self.zone_map.nearest_stop(zone_id)
-        if target_edge is None:
+        target_stop = self.zone_map.nearest_stop(zone_id)
+        if target_stop is None:
             _log(f"  [ZoneRepo SKIP] taxi={taxi_id} — no stops loaded")
-            return "", zone_id
+            return None, zone_id
 
+        target_edge = target_stop.edge_id
         actual_zone = self.zone_map.edge_to_zone(target_edge)
         if actual_zone < 0:
             actual_zone = zone_id
 
         try:
             traci.vehicle.changeTarget(taxi_id, target_edge)
+            try:
+                if traci.vehicle.isStopped(taxi_id):
+                    traci.vehicle.resume(taxi_id)
+            except traci.TraCIException:
+                pass
             _log(f"  [ZoneRepo] taxi={taxi_id} → zone={actual_zone} stop={target_edge}")
         except traci.TraCIException as e:
             _log(f"  [ZoneRepo SKIP] taxi={taxi_id}: {e}")
-            return "", actual_zone
+            return None, actual_zone
 
-        return target_edge, actual_zone
+        return target_stop, actual_zone
+
+    def _ensure_repo_progress(self, taxi_id: str, repo: TaxiRepoState) -> None:
+        if not repo.target_edge:
+            return
+        try:
+            route = list(traci.vehicle.getRoute(taxi_id))
+            route_index = traci.vehicle.getRouteIndex(taxi_id)
+            road_id = traci.vehicle.getRoadID(taxi_id)
+            if road_id == repo.target_edge:
+                return
+            if route_index < 0:
+                return
+            if repo.target_edge not in route[route_index:]:
+                return
+            if traci.vehicle.isStopped(taxi_id):
+                traci.vehicle.resume(taxi_id)
+        except traci.TraCIException as e:
+            _log(f"  [ZoneRepo WARN] taxi={taxi_id} progress check failed: {e}")
+            return
 
     # ------------------------------------------------------------------
     # Idle / pickup helpers

@@ -1,0 +1,176 @@
+
+========================================================================
+  SUMO Heuristic DRT Dispatcher starting...
+========================================================================
+  [LAZY-REGISTER] state=0 taxi=t_0 known=False
+CAPACITY OF TAXI: 10
+  [INIT] Registered taxi t_0 (capacity=10)
+  [LAZY-REGISTER] state=0 taxi=t_1 known=False
+CAPACITY OF TAXI: 10
+  [INIT] Registered taxi t_1 (capacity=10)
+  [LAZY-REGISTER] state=0 taxi=t_2 known=False
+CAPACITY OF TAXI: 10
+  [INIT] Registered taxi t_2 (capacity=10)
+  [LAZY-REGISTER] state=0 taxi=t_3 known=False
+CAPACITY OF TAXI: 10
+  [INIT] Registered taxi t_3 (capacity=10)
+  [LAZY-REGISTER] state=0 taxi=t_4 known=False
+CAPACITY OF TAXI: 10
+  [INIT] Registered taxi t_4 (capacity=10)
+  [LAZY-REGISTER] state=0 taxi=t_5 known=False
+CAPACITY OF TAXI: 10
+  [INIT] Registered taxi t_5 (capacity=10)
+  [LAZY-REGISTER] state=0 taxi=t_6 known=False
+CAPACITY OF TAXI: 10
+  [INIT] Registered taxi t_6 (capacity=10)
+  [LAZY-REGISTER] state=0 taxi=t_7 known=False
+CAPACITY OF TAXI: 10
+  [INIT] Registered taxi t_7 (capacity=10)
+  [LAZY-REGISTER] state=0 taxi=t_8 known=False
+CAPACITY OF TAXI: 10
+  [INIT] Registered taxi t_8 (capacity=10)
+  [LAZY-REGISTER] state=0 taxi=t_9 known=False
+CAPACITY OF TAXI: 10
+  [INIT] Registered taxi t_9 (capacity=10)
+[Tick    1  t=10s] pending=0  idle_taxis=10  fleet=10
+  [ZoneRepo] taxi=t_2 → zone=22 stop=103299427#1
+  [ZoneRepo] taxi=t_5 → zone=18 stop=-210983305
+  [ZoneRepo] taxi=t_3 → zone=16 stop=1157697966
+  [ZoneRepo] taxi=t_7 → zone=32 stop=-371139410#1
+  [ZoneRepo] taxi=t_4 → zone=42 stop=-25718014#1
+  [ZoneRepo] taxi=t_1 → zone=22 stop=-53561372#0
+  [ZoneRepo] taxi=t_9 → zone=45 stop=-53655554
+  [ZoneRepo] taxi=t_6 → zone=43 stop=-25717422
+  [ZoneRepo] taxi=t_0 → zone=14 stop=-1078727591#0
+  [ZoneRepo] taxi=t_8 → zone=46 stop=25720693
+  [NEW REQUEST] person=0  res=0  103299427#1 → 53655496#1  direct_tt=297.3s
+[Tick    8  t=80s] pending=1  idle_taxis=10  fleet=10
+  [Dispatch] req=0 → taxi=t_6 (eta_pickup≈60s pooled)
+  [PERIODIC PICKUP] person=0  taxi=t_6  t=160.0s
+  [REDISPATCH] taxi=t_6 reservations=['0']
+  [NEW REQUEST] person=1  res=1  53655560#4 → -53746020#1  direct_tt=96.9s
+[Tick   46  t=460s] pending=1  idle_taxis=9  fleet=10
+  [Dispatch] req=1 → taxi=t_0 (eta_pickup≈116s pooled)
+  [PERIODIC PICKUP] person=1  taxi=t_0  t=610.0s
+  [REDISPATCH] taxi=t_0 reservations=['1']
+  [DROPOFF] person=0  t=620.0s  ride_time=460.0s  excess=162.68736224185324
+[Tick   62  t=620s] pending=0  idle_taxis=9  fleet=10
+  [ZoneRepo] taxi=t_6 → zone=14 stop=371130049#2
+  [DROPOFF] person=1  t=800.0s  ride_time=190.0s  excess=93.14003235905778
+[Tick   80  t=800s] pending=0  idle_taxis=10  fleet=10
+  [ZoneRepo] taxi=t_0 → zone=13 stop=-884011753#0
+  [NEW REQUEST] person=2  res=2  53561441#1 → 53655496#1  direct_tt=215.5s
+[Tick  109  t=1090s] pending=1  idle_taxis=10  fleet=10
+  [Dispatch] req=2 → taxi=t_6 (eta_pickup≈64s pooled)
+  [NEW REQUEST] person=3  res=3  53655547#5 → -1078727591#0  direct_tt=201.2s
+[Tick  110  t=1100s] pending=1  idle_taxis=9  fleet=10
+  [Dispatch] req=3 → taxi=t_3 (eta_pickup≈189s pooled)
+  [PERIODIC PICKUP] person=2  taxi=t_6  t=1160.0s
+  [REDISPATCH] taxi=t_6 reservations=['2']
+  [NEW REQUEST] person=4  res=4  53655496#1 → -371128542#2  direct_tt=303.6s
+[Tick  123  t=1230s] pending=1  idle_taxis=8  fleet=10
+  [Dispatch] req=4 → taxi=t_5 (eta_pickup≈133s pooled)
+  [NEW REQUEST] person=5  res=5  57354813 → -371128542#2  direct_tt=276.5s
+[Tick  126  t=1260s] pending=1  idle_taxis=7  fleet=10
+  [Dispatch] req=5 → taxi=t_5 (eta_pickup≈93s pooled)
+  [NEW REQUEST] person=6  res=6  154518276#1 → -495024963#0  direct_tt=184.4s
+[Tick  131  t=1310s] pending=1  idle_taxis=7  fleet=10
+  [Dispatch] req=6 → taxi=t_3 (eta_pickup≈101s pooled)
+  [NEW REQUEST] person=7  res=7  1279020165 → -25717814#1  direct_tt=169.4s
+[Tick  132  t=1320s] pending=1  idle_taxis=7  fleet=10
+  [Dispatch] req=7 → taxi=t_0 (eta_pickup≈162s pooled)
+  [PERIODIC PICKUP] person=3  taxi=t_3  t=1340.0s
+  [REDISPATCH] taxi=t_3 reservations=['6', '6', '3']
+  [NEW REQUEST] person=8  res=8  221195029#4 → 776816220  direct_tt=85.8s
+[Tick  138  t=1380s] pending=1  idle_taxis=6  fleet=10
+  [Dispatch] req=8 → taxi=t_6 (eta_pickup≈55s pooled)
+  [PERIODIC PICKUP] person=5  taxi=t_5  t=1390.0s
+  [REDISPATCH] taxi=t_5 reservations=['4', '5', '4']
+  [PERIODIC PICKUP] person=6  taxi=t_3  t=1430.0s
+  [REDISPATCH] taxi=t_3 reservations=['6', '3']
+  [PERIODIC PICKUP] person=4  taxi=t_5  t=1450.0s
+  [PERIODIC PICKUP] person=8  taxi=t_6  t=1450.0s
+  [REDISPATCH] taxi=t_5 reservations=['5', '4']
+  [REDISPATCH] taxi=t_6 reservations=['2', '8']
+  [NEW REQUEST] person=9  res=9  -210994252#1 → 154518276#1  direct_tt=74.5s
+[Tick  146  t=1460s] pending=1  idle_taxis=6  fleet=10
+  [Dispatch] req=9 → taxi=t_0 (eta_pickup≈124s pooled)
+  [NEW REQUEST] person=10  res=10  -884011753#0 → 25721304  direct_tt=101.1s
+[Tick  147  t=1470s] pending=1  idle_taxis=6  fleet=10
+  [Dispatch] req=10 → taxi=t_1 (eta_pickup≈60s pooled)
+  [PERIODIC PICKUP] person=7  taxi=t_0  t=1520.0s
+  [REDISPATCH] taxi=t_0 reservations=['9', '9', '7']
+  [NEW REQUEST] person=11  res=11  -884011753#0 → 1157697966  direct_tt=176.3s
+  [PERIODIC PICKUP] person=10  taxi=t_1  t=1540.0s
+  [REDISPATCH] taxi=t_1 reservations=['10']
+[Tick  154  t=1540s] pending=1  idle_taxis=5  fleet=10
+  [Dispatch] req=11 → taxi=t_1 (eta_pickup≈40s pooled)
+  [PERIODIC PICKUP] person=11  taxi=t_1  t=1570.0s
+  [REDISPATCH] taxi=t_1 reservations=['10', '11']
+  [DROPOFF] person=2  t=1610.0s  ride_time=450.0s  excess=234.4875178929165
+  [REDISPATCH] taxi=t_6 reservations=['8']
+  [PERIODIC PICKUP] person=9  taxi=t_0  t=1660.0s
+  [REDISPATCH] taxi=t_0 reservations=['9', '7']
+  [DROPOFF] person=6  t=1700.0s  ride_time=270.0s  excess=85.63355478484593
+  [REDISPATCH] taxi=t_3 reservations=['3']
+  [DROPOFF] person=8  t=1780.0s  ride_time=330.0s  excess=244.2268717534817
+[Tick  178  t=1780s] pending=0  idle_taxis=6  fleet=10
+  [ZoneRepo] taxi=t_6 → zone=46 stop=25720894
+  [DROPOFF] person=10  t=1800.0s  ride_time=260.0s  excess=158.86660492713162
+  [REDISPATCH] taxi=t_1 reservations=['11']
+  [DROPOFF] person=9  t=1820.0s  ride_time=160.0s  excess=85.46698060323028
+  [REDISPATCH] taxi=t_0 reservations=['7']
+  [DROPOFF] person=4  t=1850.0s  ride_time=400.0s  excess=96.37392584073365
+  [DROPOFF] person=5  t=1850.0s  ride_time=460.0s  excess=183.51218391826774
+[Tick  185  t=1850s] pending=0  idle_taxis=7  fleet=10
+  [ZoneRepo] taxi=t_5 → zone=19 stop=-53658194
+  [NEW REQUEST] person=12  res=12  53561455#2 → -25718014#1  direct_tt=245.5s
+  [DROPOFF] person=3  t=1860.0s  ride_time=520.0s  excess=318.8094844005322
+[Tick  186  t=1860s] pending=1  idle_taxis=8  fleet=10
+  [Dispatch] req=12 → taxi=t_3 (eta_pickup≈66s pooled)
+  [PERIODIC PICKUP] person=12  taxi=t_3  t=1930.0s
+  [REDISPATCH] taxi=t_3 reservations=['12']
+  [DROPOFF] person=11  t=1970.0s  ride_time=400.0s  excess=223.71434291495834
+[Tick  197  t=1970s] pending=0  idle_taxis=8  fleet=10
+  [ZoneRepo] taxi=t_1 → zone=16 stop=1157697966
+  [REVIVE] Re-added taxi=t_1 on edge=1157697966 (vtype=myTaxi)
+  [NEW REQUEST] person=13  res=13  -371139410#7 → 210983384  direct_tt=297.0s
+[Tick  201  t=2010s] pending=1  idle_taxis=8  fleet=10
+  [Dispatch] req=13 → taxi=t_2 (eta_pickup≈37s pooled)
+  [NEW REQUEST] person=14  res=14  -53746020#1 → 53655496#1  direct_tt=179.1s
+[Tick  203  t=2030s] pending=1  idle_taxis=7  fleet=10
+  [Dispatch] req=14 → taxi=t_1 (eta_pickup≈158s pooled)
+  [DROPOFF] person=7  t=2040.0s  ride_time=520.0s  excess=350.61581191306635
+[Tick  204  t=2040s] pending=0  idle_taxis=7  fleet=10
+  [ZoneRepo] taxi=t_0 → zone=13 stop=-884011753#0
+  [PERIODIC PICKUP] person=13  taxi=t_2  t=2060.0s
+  [REDISPATCH] taxi=t_2 reservations=['13']
+  [PERIODIC PICKUP] person=14  taxi=t_1  t=2260.0s
+  [REDISPATCH] taxi=t_1 reservations=['14']
+  [DROPOFF] person=12  t=2300.0s  ride_time=370.0s  excess=124.53022030124717
+[Tick  230  t=2300s] pending=0  idle_taxis=8  fleet=10
+  [ZoneRepo] taxi=t_3 → zone=24 stop=53561441#1
+  [DROPOFF] person=13  t=2510.0s  ride_time=450.0s  excess=153.03765795551044
+[Tick  251  t=2510s] pending=0  idle_taxis=9  fleet=10
+  [ZoneRepo] taxi=t_2 → zone=42 stop=-25718014#1
+  [DROPOFF] person=14  t=2520.0s  ride_time=260.0s  excess=80.94884513126692
+[Tick  252  t=2520s] pending=0  idle_taxis=10  fleet=10
+  [ZoneRepo] taxi=t_1 → zone=22 stop=103299427#1
+  [NEW REQUEST] person=15  res=15  57354813 → -884054432#3  direct_tt=275.2s
+[Tick  260  t=2600s] pending=1  idle_taxis=10  fleet=10
+  [Dispatch] req=15 → taxi=t_5 (eta_pickup≈82s pooled)
+  [NEW REQUEST] person=16  res=16  221195029#4 → -371128542#2  direct_tt=303.2s
+[Tick  270  t=2700s] pending=1  idle_taxis=9  fleet=10
+  [Dispatch] req=16 → taxi=t_5 (eta_pickup≈95s pooled)
+  [PERIODIC PICKUP] person=15  taxi=t_5  t=2710.0s
+  [REDISPATCH] taxi=t_5 reservations=['16', '15', '16']
+  [NEW REQUEST] person=17  res=17  53561439#7 → 541594086  direct_tt=146.5s
+[Tick  278  t=2780s] pending=1  idle_taxis=9  fleet=10
+  [Dispatch] req=17 → taxi=t_3 (eta_pickup≈31s pooled)
+  [PERIODIC PICKUP] person=16  taxi=t_5  t=2810.0s
+  [REDISPATCH] taxi=t_5 reservations=['15', '16']
+  [PERIODIC PICKUP] person=17  taxi=t_3  t=2820.0s
+  [REDISPATCH] taxi=t_3 reservations=['17']
+  [NEW REQUEST] person=18  res=18  765885882#0 → 776321009#0  direct_tt=159.6s
+[Tick  286  t=2860s] pending=1  idle_taxis=8  fleet=10
+  [Dispatch] req=18 → taxi=t_2 (eta_pickup≈190s pooled)

@@ -184,6 +184,7 @@ def train(args: argparse.Namespace) -> None:
     # Episode loop
     # ---------------------------------------------------------------------------
     for ep in range(1, args.episodes + 1):
+        episode_epsilon = epsilon
         print(f"\n{'='*60}")
         print(f"[Train] Episode {ep}/{args.episodes}  ε={epsilon:.3f}")
         print(f"{'='*60}")
@@ -196,7 +197,7 @@ def train(args: argparse.Namespace) -> None:
             grid_cols=args.grid_cols,
             grid_rows=args.grid_rows,
             policy_fn=policy_fn,
-            epsilon=epsilon,
+            epsilon=episode_epsilon,
             step_length=1.0,
             use_gui=args.gui,
         )
@@ -244,7 +245,7 @@ def train(args: argparse.Namespace) -> None:
             "picked_up_requests":    ep_stats["picked_up_requests"],
             "avg_wait_until_pickup": ep_stats["avg_wait_until_pickup"],
             "avg_excess_ride_time":  ep_stats["avg_excess_ride_time"],
-            "epsilon":               epsilon,
+            "epsilon":               episode_epsilon,
             "lr":                    current_lr,
             # eval columns left empty (no separate eval loop)
             "eval_completed_requests":   None,
@@ -267,7 +268,7 @@ def train(args: argparse.Namespace) -> None:
                 "online_net": online_net.state_dict(),
                 "target_net": target_net.state_dict(),
                 "optimizer": optimizer.state_dict(),
-                "epsilon": epsilon,
+                "epsilon": episode_epsilon,
                 "episode_reward": episode_reward,
                 "grid_rows": args.grid_rows,
                 "grid_cols": args.grid_cols,
@@ -282,7 +283,7 @@ def train(args: argparse.Namespace) -> None:
                 "online_net": online_net.state_dict(),
                 "target_net": target_net.state_dict(),
                 "optimizer": optimizer.state_dict(),
-                "epsilon": epsilon,
+                "epsilon": episode_epsilon,
                 "grid_rows": args.grid_rows,
                 "grid_cols": args.grid_cols,
             }, periodic_path)
