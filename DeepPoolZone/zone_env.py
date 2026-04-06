@@ -292,6 +292,11 @@ class ZoneBasedDRTEnv(HeuristicDispatcher):
 
         ordered_res_ids = [stop.request_id for stop in best_plan]
         try:
+            try:
+                if traci.vehicle.isStopped(best_tid):
+                    traci.vehicle.resume(best_tid)
+            except traci.TraCIException:
+                pass
             traci.vehicle.dispatchTaxi(best_tid, ordered_res_ids)
         except traci.TraCIException as e:
             _log(f"  [Dispatch ERROR] taxi={best_tid} req={request.request_id}: {e}")

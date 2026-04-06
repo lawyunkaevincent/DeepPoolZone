@@ -44,6 +44,10 @@ _TAXI_CLASSES: frozenset[str] = frozenset({
     "truck", "trailer", "motorcycle", "evehicle", "custom1", "custom2",
 })
 
+# Very short lanes are fragile idle targets for SUMO taxis. Keep reposition
+# stops on lanes long enough to accommodate a stable waiting position.
+_MIN_STOP_LANE_LENGTH = 25.0
+
 
 def _lane_allows_taxi(allow_str: str) -> bool:
     """
@@ -327,9 +331,11 @@ class ZoneMap:
         self._zone_to_stops.clear()
 
         unzoned = 0
+        skipped_short = 0
         for raw_stop in raw_stops:
             stop = self._coerce_stop(raw_stop)
             if stop is None:
+                skipped_short += 1
                 continue
             edge_id = stop.edge_id
             zone_id = self._edge_to_zone.get(edge_id, -1)
@@ -344,11 +350,14 @@ class ZoneMap:
 
         n_zones_with_stops = sum(1 for v in self._zone_to_stops.values() if v)
         print(f"[ZoneMap] Loaded {len(self._all_stops)} stops "
-              f"({unzoned} unzoned) across {n_zones_with_stops} zones")
+              f"({unzoned} unzoned, {skipped_short} too-short) across {n_zones_with_stops} zones")
 
     def _coerce_stop(self, raw_stop: object) -> Optional[ZoneStop]:
         if isinstance(raw_stop, str):
-            return self._edge_stop_meta.get(raw_stop)
+            stop = self._edge_stop_meta.get(raw_stop)
+            if stop is None or stop.lane_length < _MIN_STOP_LANE_LENGTH:
+                return None
+            return stop
         if isinstance(raw_stop, dict):
             edge_id = str(raw_stop.get("edge_id", ""))
             if not edge_id:
@@ -356,6 +365,8 @@ class ZoneMap:
             default_meta = self._edge_stop_meta.get(edge_id, ZoneStop(edge_id=edge_id, lane_index=0, pos=1.0, lane_length=10.0))
             lane_index = int(raw_stop.get("lane_index", default_meta.lane_index))
             lane_length = float(raw_stop.get("lane_length", default_meta.lane_length))
+            if lane_length < _MIN_STOP_LANE_LENGTH:
+                return None
             if lane_length <= 2.0:
                 default_pos = max(0.5, lane_length * 0.5)
             else:

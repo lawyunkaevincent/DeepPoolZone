@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- generated on 2026-04-05T22:10:45.438701+08:00 by Eclipse SUMO sumo 1.26.0
+<!-- generated on 2026-04-06T15:39:03.754525+08:00 by Eclipse SUMO sumo 1.26.0
 <sumoConfiguration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/sumoConfiguration.xsd">
 
     <input>
@@ -39,7 +39,7 @@
     </taxi_device>
 
     <traci_server>
-        <remote-port value="62198"/>
+        <remote-port value="51298"/>
     </traci_server>
 
     <gui_only>
@@ -50,3 +50,9 @@
 -->
 
 <tripinfos xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/tripinfo_file.xsd">
+    <personinfo id="0" depart="70.00" type="DEFAULT_PEDTYPE" speedFactor="1.06" duration="620.00" waitingTime="111.00" timeLoss="138.86" traveltime="509.00">
+        <ride waitingTime="111.00" vehicle="t_8" depart="181.00" arrival="690.00" arrivalPos="77.65" duration="509.00" routeLength="5748.36" timeLoss="138.86"/>
+    </personinfo>
+    <personinfo id="1" depart="454.00" type="DEFAULT_PEDTYPE" speedFactor="0.88" duration="317.00" waitingTime="137.00" timeLoss="23.17" traveltime="180.00">
+        <ride waitingTime="137.00" vehicle="t_11" depart="591.00" arrival="771.00" arrivalPos="74.37" duration="180.00" routeLength="1378.66" timeLoss="23.17"/>
+    </personinfo>
